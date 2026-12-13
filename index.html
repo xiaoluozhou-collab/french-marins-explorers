@@ -373,6 +373,13 @@
     border-radius: 8px;
     box-shadow: 0 6px 18px rgba(15, 28, 40, 0.38), inset 0 1px 0 #fff;
     max-width: 92vw;
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+  }
+  .hero-title-cartouche.cartouche-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(-14px) scale(0.95);
   }
   .hero-title-zh {
     font-size: clamp(18px, 2.3vw, 24px);
@@ -4045,10 +4052,13 @@ function setActiveEraTab(eraId) {
 }
 
 // Sync Scrubber, Compass & Era on horizontal scroll
+const heroCartouche = document.querySelector(".hero-title-cartouche");
 function syncSeaScrollUI() {
   const maxScroll = Math.max(1, seaViewport.scrollWidth - seaViewport.clientWidth);
   const ratio = Math.min(1, Math.max(0, seaViewport.scrollLeft / maxScroll));
   seaScrubber.value = Math.round(ratio * 1000);
+  // 一旦离开首页位置（滑动超过阈值），中央书名框自动关闭；滑回起点重新显示
+  if (heroCartouche) heroCartouche.classList.toggle("cartouche-hidden", seaViewport.scrollLeft > 10);
   compassDial.style.transform = `rotate(${Math.round(ratio * 360)}deg)`;
   if (oceanBgArt) {
     const shift = (0.5 - ratio) * 14;
